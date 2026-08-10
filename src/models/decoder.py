@@ -59,16 +59,25 @@ class Decoder3D(nn.Module):
         x = self.from_embedding(embedding)
 
         x = self.up3(x)
+        x = self._match_spatial(x, s3.shape[2:])
         x = torch.cat([x, s3], dim=1)
         x = self.dec3(x)
 
         x = self.up2(x)
+        x = self._match_spatial(x, s2.shape[2:])
         x = torch.cat([x, s2], dim=1)
         x = self.dec2(x)
 
         x = self.up1(x)
+        x = self._match_spatial(x, s1.shape[2:])
         x = torch.cat([x, s1], dim=1)
         x = self.dec1(x)
 
         reconstruction = self.final(x)
         return reconstruction
+
+    @staticmethod
+    def _match_spatial(x, target_shape):
+        if x.shape[2:] != target_shape:
+            return nn.functional.interpolate(x, size=target_shape, mode='trilinear', align_corners=False)
+        return x

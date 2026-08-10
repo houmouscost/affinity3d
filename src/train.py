@@ -144,7 +144,7 @@ def train(config):
         if avg_losses['total'] < best_loss:
             best_loss = avg_losses['total']
             save_checkpoint(model, optimizer, epoch, best_loss, output_dir / 'best_model.pt')
-            print(f"  → New best model (loss={best_loss:.4f})")
+            print(f"  -> New best model (loss={best_loss:.4f})")
 
         # Save periodic
         if (epoch + 1) % 10 == 0:

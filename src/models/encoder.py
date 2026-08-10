@@ -106,10 +106,11 @@ class SegmentationHead(nn.Module):
 
         self.final = nn.Conv3d(c1, num_classes, kernel_size=1)
 
-    def forward(self, embedding):
+    def forward(self, embedding, target_size=None):
         """
         Args:
             embedding: (B, emb_dim, D/8, H/8, W/8) from encoder
+            target_size: optional (D, H, W) target spatial shape
         Returns:
             logits: (B, num_classes, D, H, W) segmentation logits
         """
@@ -121,6 +122,9 @@ class SegmentationHead(nn.Module):
 
         x = self.up1(x)
         x = self.dec1(x)
+
+        if target_size is not None and x.shape[2:] != target_size:
+            x = nn.functional.interpolate(x, size=target_size, mode='trilinear', align_corners=False)
 
         logits = self.final(x)
         return logits

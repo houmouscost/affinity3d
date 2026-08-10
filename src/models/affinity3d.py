@@ -101,7 +101,7 @@ class Affinity3DNet(nn.Module):
             affinity_maps = self.affinity_head(embedding)
 
         # Segmentation from embeddings — full resolution for inference
-        logits = self.seg_head(embedding)
+        logits = self.seg_head(embedding, target_size=x.shape[2:])
 
         # Bottleneck-resolution logits for NCuts loss (matches affinity_maps resolution)
         bottleneck_logits = self.bottleneck_proj(embedding)
